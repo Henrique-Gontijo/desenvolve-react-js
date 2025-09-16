@@ -1,20 +1,40 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import * as Icon from 'react-bootstrap-icons';
 import { useState, useEffect } from 'react';
-import { addDoc, collection } from 'firebase/firestore'
+import { addDoc, collection, query, orderBy, where, onSnapshot } from 'firebase/firestore'
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../../firebaseConnection.js';
 
 function Admin()
 {
     const [taskInput, setTaskInput] = useState('');
-    const [appUser, setAppUser] = useState({});
+    const [user, setUser] = useState({});
+    const [tasks, setTasks] = useState([]);
 
     useEffect(() => {
         async function loadTarefas() {
             const userDetail = localStorage.getItem('@detailUser');
-            setAppUser(JSON.parse(userDetail));
-            console.log(appUser)
+            setUser(JSON.parse(userDetail));
+            console.log(user)
+
+            if (userDetail) {
+                const data = JSON.parse(userDetail);
+
+                const taskRef = collection(db, 'tarefas');
+                const q = query(taskRef, orderBy('created', 'desc'), where('userUid', '==', data?.uid));
+                const unsub = onSnapshot(q, (snapshot) => {
+                    let list = [];
+                    snapshot.forEach((doc) => {
+                        list.push({
+                            id: doc.id,
+                            tarefa: doc.data().tarefa,
+                            userUid: doc.data().userUid,
+                        });
+                    });
+
+                    setTasks(list);
+                });
+            }
         }
 
         loadTarefas();
@@ -31,7 +51,7 @@ function Admin()
             await addDoc(collection(db, 'tarefas'), {
                 tarefa: taskInput,
                 created: new Date(),
-                userUid: appUser?.uid,
+                userUid: user?.uid,
             })
             .then(() => {
                 setTaskInput('');
