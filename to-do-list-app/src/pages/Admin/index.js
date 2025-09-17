@@ -1,7 +1,7 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
 import * as Icon from 'react-bootstrap-icons';
 import { useState, useEffect } from 'react';
-import { addDoc, collection, query, orderBy, where, onSnapshot } from 'firebase/firestore'
+import { doc, addDoc, deleteDoc, collection, query, orderBy, where, onSnapshot } from 'firebase/firestore'
 import { signOut } from 'firebase/auth';
 import { auth, db } from '../../firebaseConnection.js';
 
@@ -15,7 +15,6 @@ function Admin()
         async function loadTarefas() {
             const userDetail = localStorage.getItem('@detailUser');
             setUser(JSON.parse(userDetail));
-            console.log(user)
 
             if (userDetail) {
                 const data = JSON.parse(userDetail);
@@ -62,6 +61,12 @@ function Admin()
         }
     }
 
+    async function checkTask(id) {
+        const docRef = doc(db, 'tarefas', id);
+
+        await deleteDoc(docRef);
+    }
+
     async function handleLogout(e) {
         await signOut(auth);
     }
@@ -86,17 +91,23 @@ function Admin()
                                 <button className="btn btn-primary" onClick={(e) => handleRegister(e)}>Adicionar</button>
                             </div>
                             <ul className="list-group">
-                                <li className="list-group-item d-flex justify-content-between align-items-center">
-                                    Estudar JavaScript
-                                    <div>
-                                        <button className="btn btn-warning btn-sm me-2">
-                                            <Icon.PencilSquare />
-                                        </button>
-                                        <button className="btn btn-success btn-sm me-2">
-                                            <Icon.Check2Square />
-                                        </button>
-                                    </div>
-                                </li>
+
+                                {
+                                    tasks.map((item) => (
+                                        <li key={item.id} className="list-group-item d-flex justify-content-between align-items-center">
+                                            {item.tarefa}
+                                            <div>
+                                                <button className="btn btn-warning btn-sm me-2">
+                                                    <Icon.PencilSquare />
+                                                </button>
+                                                <button className="btn btn-success btn-sm me-2" onClick={() => checkTask(item.id)}>
+                                                    <Icon.Check2Square />
+                                                </button>
+                                            </div>
+                                        </li>
+                                    ))
+                                }
+
                             </ul>
                         </div>
                         <div className="card-footer text-center">
