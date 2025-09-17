@@ -119,7 +119,7 @@ function Admin()
                                 value={taskInput} onChange={(e) => {setTaskInput(e.target.value)}}/>
 
                                 {
-                                    Object.keys(edit).lenght>0 ?
+                                    Object.keys(edit).length>0 ?
                                     (
                                         <button className="btn btn-warning" onClick={(e) => handleRegister(e)}>Atualizar</button>
                                         
